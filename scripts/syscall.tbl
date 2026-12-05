@@ -33,4 +33,5 @@
 29  getticks         -                      -              -              PIT tick count
 30  mkdir            path                   mode           -              zero or negative error
 31  open             path                   flags          mode           file descriptor or negative error
+32  file_read_at     path                   buffer         offset         bytes read (maximum 4096)
 72  panic            -                      -              -              kernel panic; does not return
