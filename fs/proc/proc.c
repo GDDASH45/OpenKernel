@@ -5,6 +5,11 @@
 #include <kernel/metadata.h>
 #include <memory/page.h>
 
+#ifdef CONFIG_PROC_CONF
+extern const unsigned char _binary_proc_config_bin_start[];
+extern const unsigned char _binary_proc_config_bin_end[];
+#endif
+
 /*
  * OpenKernel /proc filesystem.
  *
@@ -50,6 +55,32 @@ proc_read_version(struct vfs_node *node, char *buf, uint32_t size)
     return (int)written;
 }
 
+#ifdef CONFIG_PROC_CONF
+static int
+proc_read_conf_at(struct vfs_node *node, char *buf, uint32_t size,
+                  uint32_t offset)
+{
+    const unsigned char *config = _binary_proc_config_bin_start;
+    uint32_t length = (uint32_t)(_binary_proc_config_bin_end -
+                                 _binary_proc_config_bin_start);
+    uint32_t copied = 0;
+
+    (void)node;
+
+    if (buf == 0 && size != 0)
+        return -1;
+    if (offset >= length)
+        return 0;
+
+    while (copied < size && offset + copied < length) {
+        buf[copied] = (char)config[offset + copied];
+        copied++;
+    }
+
+    return (int)copied;
+}
+#endif
+
 static int
 proc_read_meminfo(struct vfs_node *node, char *buf, uint32_t size)
 {
@@ -89,6 +120,9 @@ int
 procfs_init(void)
 {
     struct vfs_node *version;
+#ifdef CONFIG_PROC_CONF
+    struct vfs_node *config;
+#endif
 
     /*
      * The mounted filesystem root is independent of the global VFS root.
@@ -103,6 +137,7 @@ procfs_init(void)
     proc_root.write = 0;
     proc_root.data = 0;
     proc_root.size = 0;
+    proc_root.read_at = 0;
 
     version = vfs_create_file(&proc_root, "/version",
                               proc_read_version, 0);
@@ -110,6 +145,15 @@ procfs_init(void)
         return -1;
     if (vfs_create_file(&proc_root, "/meminfo", proc_read_meminfo, 0) == 0)
         return -1;
+
+#ifdef CONFIG_PROC_CONF
+    config = vfs_create_file(&proc_root, "/conf", 0, 0);
+    if (config == 0)
+        return -1;
+    config->size = (uint32_t)(_binary_proc_config_bin_end -
+                              _binary_proc_config_bin_start);
+    config->read_at = proc_read_conf_at;
+#endif
 
     if (vfs_mount_fs(vfs_get_root(), "proc", &proc_root, 0, 0) != 0)
         return -1;
