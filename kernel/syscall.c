@@ -404,6 +404,26 @@ int32_t syscall_dispatch(uint32_t number,
                result < 0 ? -OK_EIO : result;
     }
 
+    case OK_SYS_FILE_READ_AT: {
+        char path[OK_OPEN_PATH_MAX];
+        int32_t copied;
+        int result;
+
+        if (arg1 == 0 || arg2 == 0) {
+            return -OK_EFAULT;
+        }
+        copied = copy_user_string(arg1, path, sizeof(path));
+        if (copied != 0) {
+            return copied;
+        }
+        result = vfs_read_file_at(
+            vfs_get_root(), path,
+            (char *)(uintptr_t)arg2,
+            OK_SYSCALL_DEVICE_IO_MAX, arg3);
+        return result == -11 ? -OK_EAGAIN :
+               result < 0 ? -OK_EIO : result;
+    }
+
     case OK_SYS_PANIC:
         panic("OpenKernel: panicc syscall invoked");
         break;
