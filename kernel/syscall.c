@@ -195,6 +195,59 @@ int32_t syscall_dispatch(uint32_t number,
         return 0;
     }
 
+    case OK_SYS_OPEN: {
+        struct process *process = process_current();
+        struct okfs_stat stat;
+        char path[OK_OPEN_PATH_MAX];
+        uint32_t access = arg2 & 3u;
+        uint32_t flags = arg2;
+        int32_t copied;
+        uint32_t slot;
+
+        if (process == 0) {
+            return -OK_EIO;
+        }
+        if ((flags & ~(OK_O_CREAT | 3u)) != 0 ||
+            access > OK_O_RDWR) {
+            return -OK_EINVAL;
+        }
+        copied = copy_user_string(arg1, path, sizeof(path));
+        if (copied != 0) {
+            return copied;
+        }
+        if (okfs_stat(path, &stat) != 0) {
+            if (!(flags & OK_O_CREAT)) {
+                return -OK_ENOENT;
+            }
+            if (okfs_create(path, arg3) != 0 ||
+                okfs_stat(path, &stat) != 0) {
+                return -OK_EIO;
+            }
+        }
+        if (stat.type != OK_TYPE_FILE) {
+            return -OK_EISDIR;
+        }
+
+        for (slot = 0; slot < OK_OPEN_MAX; slot++) {
+            if (!process->files[slot].used) {
+                break;
+            }
+        }
+        if (slot == OK_OPEN_MAX) {
+            return -OK_EMFILE;
+        }
+
+        process->files[slot].used = 1;
+        process->files[slot].flags = flags;
+        for (uint32_t index = 0; index < sizeof(path); index++) {
+            process->files[slot].path[index] = path[index];
+            if (path[index] == '\0') {
+                break;
+            }
+        }
+        return (int32_t)(slot + 3u);
+    }
+
     case OK_SYS_MKDIR: {
         char path[OK_MODULE_ARGUMENT_MAX];
         int32_t copied = copy_user_string(arg1, path, sizeof(path));

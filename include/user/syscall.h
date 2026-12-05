@@ -189,6 +189,14 @@ static inline int32_t ok_fb_get_info(struct ok_fb_info *info) {
                        (uint32_t)(uintptr_t)info, 0, 0);
 }
 
+static inline int32_t ok_open(const char *path, uint32_t flags,
+                              uint32_t mode) {
+    if (path == 0 || path[0] == '\0') {
+        return -OK_EFAULT;
+    }
+    return ok_syscall3(OK_SYS_OPEN, (uint32_t)(uintptr_t)path, flags, mode);
+}
+
 static inline int32_t ok_mkdir(const char *path, uint32_t mode) {
     if (path == 0 || path[0] == '\0') {
         return -OK_EFAULT;

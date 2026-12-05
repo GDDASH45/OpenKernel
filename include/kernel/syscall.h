@@ -50,6 +50,15 @@
 #define OK_SYS_UPTIME_MS 28u
 #define OK_SYS_GETTICKS 29u
 #define OK_SYS_MKDIR 30u
+#define OK_SYS_OPEN 31u
+
+#define OK_O_RDONLY 0u
+#define OK_O_WRONLY 1u
+#define OK_O_RDWR 2u
+#define OK_O_CREAT 0x40u
+
+#define OK_OPEN_MAX 16u
+#define OK_OPEN_PATH_MAX 256u
 
 #define OK_VDSO_ABI_VERSION 1u
 #define OK_VDSO_PAGE_SIZE 4096u
@@ -80,6 +89,9 @@ struct ok_vdso_page {
 #define OK_EPERM 1
 #define OK_ENAMETOOLONG 36
 #define OK_EINVAL 22
+#define OK_ENOENT 2
+#define OK_EMFILE 24
+#define OK_EISDIR 21
 
 int32_t syscall_dispatch(uint32_t number, uint32_t arg1, uint32_t arg2,
 						 uint32_t arg3);

@@ -32,4 +32,5 @@
 28  uptime_ms        -                      -              -              system uptime in milliseconds
 29  getticks         -                      -              -              PIT tick count
 30  mkdir            path                   mode           -              zero or negative error
+31  open             path                   flags          mode           file descriptor or negative error
 72  panic            -                      -              -              kernel panic; does not return

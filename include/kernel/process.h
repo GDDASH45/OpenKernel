@@ -11,6 +11,12 @@
 #define PROCESS_STATE_BLOCKED   3
 #define PROCESS_STATE_ZOMBIE    4
 
+struct process_file {
+    uint32_t used;
+    uint32_t flags;
+    char path[OK_OPEN_PATH_MAX];
+};
+
 struct process {
     uint32_t pid;
     uint32_t parent_pid;
@@ -25,6 +31,7 @@ struct process {
     uint32_t *interrupt_frame;
     uint32_t fork_child;
     struct address_space *address_space;
+    struct process_file files[OK_OPEN_MAX];
 
     uint32_t context[6];
 

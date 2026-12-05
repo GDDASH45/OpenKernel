@@ -22,6 +22,7 @@ errors. Programs are compiled for 32-bit x86.
 | Clear text/console | `ok_clear()` | Clears the kernel console display. |
 | Create device node | `ok_mkdev(path, type)` | Creates one of the supported device types. |
 | Create directory | `ok_mkdir(path, mode)` | Creates a persistent OKFS directory with the requested permission bits. The parent directory must already exist. |
+| Open file | `ok_open(path, flags, mode)` | Returns a process-local descriptor starting at 3. Supports `OK_O_RDONLY`, `OK_O_WRONLY`, `OK_O_RDWR`, and `OK_O_CREAT`; creation uses `mode`. Up to 16 descriptors per process. Read/write/close descriptor operations are not implemented yet; path-based file I/O remains available. |
 | List directory | `ok_listdir(path, buf, capacity)` | Newline-separated names; kernel maximum is 1024 bytes. |
 | Read persistent file | `ok_file_read(path, buf, capacity)` | Loads an entire file from the ATA-backed OKFS store into the supplied buffer; returns bytes read, `-22` if capacity is too small, or a negative error. |
 | Load OSO | `ok_load_oso(path)` | Loads a fixed-address OSO image; see [Programs and processes](processes.md). |

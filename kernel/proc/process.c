@@ -134,6 +134,11 @@ void process_system_init(void)
         process_table[index].interrupt_frame = 0;
         process_table[index].fork_child = 0;
         process_table[index].address_space = 0;
+        for (uint32_t file = 0; file < OK_OPEN_MAX; file++) {
+            process_table[index].files[file].used = 0;
+            process_table[index].files[file].flags = 0;
+            process_table[index].files[file].path[0] = '\0';
+        }
 
         for (uint32_t word = 0; word < 6; word++) {
             process_table[index].context[word] = 0;
@@ -195,6 +200,11 @@ uint32_t process_enter_program(void)
     process_set_boot_stack(process);
     process->interrupt_frame = 0;
     process->fork_child = 0;
+    for (uint32_t file = 0; file < OK_OPEN_MAX; file++) {
+        process->files[file].used = 0;
+        process->files[file].flags = 0;
+        process->files[file].path[0] = '\0';
+    }
     process->next = 0;
 
     current_process = process;
@@ -366,6 +376,9 @@ int32_t process_fork_current(void)
 
     child->fork_child = 1;
     child->address_space = child_address_space;
+    for (uint32_t file = 0; file < OK_OPEN_MAX; file++) {
+        child->files[file] = parent->files[file];
+    }
     child->next = 0;
 
     struct kernel_panic_registers *parent_frame =
