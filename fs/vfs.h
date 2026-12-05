@@ -34,6 +34,8 @@ struct vfs_node {
     int (*write)(struct vfs_node *node, const char *buf, uint32_t size);
     void *data;
     uint32_t size;
+    int (*read_at)(struct vfs_node *node, char *buf, uint32_t size,
+                   uint32_t offset);
 };
 
 struct vfs_mount {
@@ -57,6 +59,8 @@ int vfs_mount_fs(struct vfs_node *parent, const char *name, struct vfs_node *roo
                  int (*writer)(const char *path, const void *buf, uint32_t size));
 int vfs_exists(struct vfs_node *root, const char *path);
 int vfs_read_file(struct vfs_node *root, const char *path, char *buf, uint32_t size);
+int vfs_read_file_at(struct vfs_node *root, const char *path, char *buf,
+                     uint32_t size, uint32_t offset);
 int vfs_write_file(struct vfs_node *root, const char *path, const char *buf, uint32_t size);
 int vfs_set_console(const char *path);
 int vfs_console_write(const char *buffer, uint32_t size);
