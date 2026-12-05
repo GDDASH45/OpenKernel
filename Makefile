@@ -37,6 +37,15 @@ MODULE_IMAGES = $(patsubst $(MOD_DIR)/%.mo,$(MODULE_INSTALL_DIR)/%.ko,$(MOD_OBJS
 # oconf configuration tools.
 OCONF_DIR = scripts/oconf
 OCONF_CONFIG = .config
+
+# Embed the exact configuration used for this kernel build when requested.
+PROC_CONF_ENABLED = $(shell grep -q '^CONFIG_PROC_CONF=y$' $(OCONF_CONFIG) 2>/dev/null && echo y)
+ifeq ($(PROC_CONF_ENABLED),y)
+CFLAGS += -DCONFIG_PROC_CONF
+PROC_CONF_OBJECT = $(BUILD_DIR)/proc_config.o
+else
+PROC_CONF_OBJECT =
+endif
 OCONF_PARSER = $(OCONF_DIR)/config-parser
 OCONF_BUILDER = $(OCONF_DIR)/config-build
 
@@ -157,7 +166,7 @@ PLAIN_ASM_OBJECTS = $(filter-out $(ENTRY_OBJ),$(ASM_OBJECTS))
 LOGO_OBJ = $(BUILD_DIR)/logo_bmp.o
 
 # Kernel objects; loadable module objects are built only by the modules target.
-PLAIN_OBJECTS = $(PLAIN_ASM_OBJECTS) $(C_OBJECTS) $(LOGO_OBJ)
+PLAIN_OBJECTS = $(PLAIN_ASM_OBJECTS) $(C_OBJECTS) $(LOGO_OBJ) $(PROC_CONF_OBJECT)
 
 # Objects included in the bootable kernel.
 BOOT_OBJECTS = $(ENTRY_OBJ) $(PLAIN_OBJECTS)
@@ -280,6 +289,17 @@ $(LOGO_OBJ): kernel/video/logo.bmp
 	@mkdir -p $(dir $@)
 	@echo "OBJCOPY $@"
 	@objcopy -I binary -O elf32-i386 -B i386 $< $@
+
+ifeq ($(PROC_CONF_ENABLED),y)
+# Turn .config into a read-only ELF object linked into the kernel image.
+$(PROC_CONF_OBJECT): $(OCONF_CONFIG)
+	@mkdir -p $(BUILD_DIR)
+	@echo "OBJCOPY $@"
+	@cp "$(OCONF_CONFIG)" "$(BUILD_DIR)/proc_config.bin"
+	@cd "$(BUILD_DIR)" && objcopy -I binary -O elf32-i386 -B i386 \
+		--rename-section .data=.rodata,alloc,load,readonly,data,contents \
+		proc_config.bin proc_config.o
+endif
 
 # Generate a built-in.a archive for each C object directory.
 define C_BUILTIN_RULE
