@@ -16,7 +16,7 @@ static struct vfs_node node_pool[MAX_VFS_NODES];
 static struct vfs_mount mount_pool[MAX_VFS_MOUNTS];
 static uint32_t node_count = 0;
 static uint32_t mount_count = 0;
-static struct vfs_node root_node = { "/", VFS_DIRECTORY, 0, 0, 0, 0, 0, 0, 0 };
+static struct vfs_node root_node = { "/", VFS_DIRECTORY, 0, 0, 0, 0, 0, 0, 0, 0 };
 static struct vfs_node dev_root;
 static struct vfs_node *active_console;
 static uint32_t random_state = 0x4F70656Bu;
@@ -138,6 +138,7 @@ static void vfs_reset_node(struct vfs_node *node) {
     node->write = 0;
     node->data = 0;
     node->size = 0;
+    node->read_at = 0;
 }
 
 static int vfs_name_is_valid(const char *name) {
@@ -351,6 +352,7 @@ struct vfs_node *vfs_create_file(struct vfs_node *root, const char *path,
                 file->read = reader;
                 file->write = writer;
                 file->data = 0;
+                file->read_at = 0;
             }
             return file;
         }
@@ -444,21 +446,32 @@ int vfs_exists(struct vfs_node *root, const char *path) {
     return vfs_lookup(root, path) != 0;
 }
 
-int vfs_read_file(struct vfs_node *root, const char *path, char *buf, uint32_t size) {
+int vfs_read_file_at(struct vfs_node *root, const char *path, char *buf,
+                     uint32_t size, uint32_t offset) {
     struct vfs_node *node = vfs_lookup(root, path);
 
-    if (node == 0 || buf == 0) {
+    if (node == 0 || (buf == 0 && size != 0)) {
         return -1;
     }
     if (node->flags & VFS_MOUNTED) {
         struct vfs_mount *mount = (struct vfs_mount *)node->data;
+        if (offset != 0)
+            return 0;
         return mount != 0 && mount->read != 0
                    ? mount->read("/", buf, size) : -1;
     }
-    if (node->read == 0) {
+    if (node->read_at != 0)
+        return node->read_at(node, buf, size, offset);
+    if (offset != 0)
+        return 0;
+    if (node->read == 0)
         return -1;
-    }
     return node->read(node, buf, size);
+}
+
+int vfs_read_file(struct vfs_node *root, const char *path, char *buf,
+                  uint32_t size) {
+    return vfs_read_file_at(root, path, buf, size, 0);
 }
 
 int vfs_write_file(struct vfs_node *root, const char *path, const char *buf, uint32_t size) {
