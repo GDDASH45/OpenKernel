@@ -235,6 +235,20 @@ static inline int32_t ok_file_read(const char *path, void *buffer,
                        (uint32_t)(uintptr_t)buffer, capacity);
 }
 
+/*
+ * Read up to 4096 bytes from a VFS path at an explicit byte offset.
+ * The destination must have room for 4096 bytes.
+ */
+static inline int32_t ok_file_read_at(const char *path, void *buffer,
+                                      uint32_t offset) {
+    if (path == 0 || buffer == 0) {
+        return -OK_EFAULT;
+    }
+    return ok_syscall3(OK_SYS_FILE_READ_AT,
+                       (uint32_t)(uintptr_t)path,
+                       (uint32_t)(uintptr_t)buffer, offset);
+}
+
 static inline uint32_t ok_net_get_ipv4(void) {
 	return (uint32_t)ok_syscall3(OK_SYS_NET_GET_IPV4, 0, 0, 0);
 }
