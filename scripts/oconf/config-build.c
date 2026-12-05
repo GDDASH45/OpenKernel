@@ -276,19 +276,36 @@ static int compile_source(const char *source)
     }
 
     if (pid == 0) {
-        execlp("gcc", "gcc",
-               "-m32",
-               "-std=gnu99",
-               "-ffreestanding",
-               "-fno-builtin",
-               "-O2",
-               "-Wall",
-               "-Wextra",
-               "-fno-pie",
-               "-Iinclude",
-               "-c", source,
-               "-o", output,
-               (char *)NULL);
+        if (enabled("CONFIG_PROC_CONF")) {
+            execlp("gcc", "gcc",
+                   "-m32",
+                   "-std=gnu99",
+                   "-ffreestanding",
+                   "-fno-builtin",
+                   "-O2",
+                   "-Wall",
+                   "-Wextra",
+                   "-fno-pie",
+                   "-Iinclude",
+                   "-DCONFIG_PROC_CONF",
+                   "-c", source,
+                   "-o", output,
+                   (char *)NULL);
+        } else {
+            execlp("gcc", "gcc",
+                   "-m32",
+                   "-std=gnu99",
+                   "-ffreestanding",
+                   "-fno-builtin",
+                   "-O2",
+                   "-Wall",
+                   "-Wextra",
+                   "-fno-pie",
+                   "-Iinclude",
+                   "-c", source,
+                   "-o", output,
+                   (char *)NULL);
+        }
 
         perror("gcc");
         _exit(127);
