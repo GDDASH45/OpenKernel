@@ -224,7 +224,7 @@ int32_t syscall_dispatch(uint32_t number,
                 return -OK_EIO;
             }
         }
-        if (stat.type != OK_TYPE_FILE) {
+        if (stat.type != OKFS_TYPE_FILE) {
             return -OK_EISDIR;
         }
 

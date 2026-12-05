@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <kernel/user.h>
+#include <kernel/syscall.h>
 #include <memory/vmm.h>
 
 #define PROCESS_STATE_UNUSED    0
