@@ -31,4 +31,5 @@
 27  getppid          -                      -              -              parent process ID
 28  uptime_ms        -                      -              -              system uptime in milliseconds
 29  getticks         -                      -              -              PIT tick count
+30  mkdir            path                   mode           -              zero or negative error
 72  panic            -                      -              -              kernel panic; does not return

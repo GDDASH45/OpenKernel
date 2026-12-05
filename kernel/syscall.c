@@ -195,6 +195,19 @@ int32_t syscall_dispatch(uint32_t number,
         return 0;
     }
 
+    case OK_SYS_MKDIR: {
+        char path[OK_MODULE_ARGUMENT_MAX];
+        int32_t copied = copy_user_string(arg1, path, sizeof(path));
+
+        if (copied != 0) {
+            return copied;
+        }
+        if (okfs_mkdir(path, arg2) == 0) {
+            return 0;
+        }
+        return -OK_EIO;
+    }
+
     case OK_SYS_MKDEV:
         if (arg1 == 0) {
             return -OK_EFAULT;

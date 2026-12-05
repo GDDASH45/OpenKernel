@@ -49,6 +49,7 @@
 #define OK_SYS_GETPPID 27u
 #define OK_SYS_UPTIME_MS 28u
 #define OK_SYS_GETTICKS 29u
+#define OK_SYS_MKDIR 30u
 
 #define OK_VDSO_ABI_VERSION 1u
 #define OK_VDSO_PAGE_SIZE 4096u
@@ -78,6 +79,7 @@ struct ok_vdso_page {
 #define OK_ENOMEM 12
 #define OK_EPERM 1
 #define OK_ENAMETOOLONG 36
+#define OK_EINVAL 22
 
 int32_t syscall_dispatch(uint32_t number, uint32_t arg1, uint32_t arg2,
 						 uint32_t arg3);
