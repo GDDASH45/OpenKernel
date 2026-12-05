@@ -3,3 +3,8 @@ CONFIG=CONFIG_PROC_FS
 DEFAULT=y
 
 SOURCE=proc.c
+
+# Embed the build configuration and expose it through /proc/conf.
+CONFIG=CONFIG_PROC_CONF
+
+DEFAULT=n
