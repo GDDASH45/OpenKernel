@@ -41,7 +41,6 @@ OCONF_CONFIG = .config
 # Embed the exact configuration used for this kernel build when requested.
 PROC_CONF_ENABLED = $(shell grep -q '^CONFIG_PROC_CONF=y$' $(OCONF_CONFIG) 2>/dev/null && echo y)
 ifeq ($(PROC_CONF_ENABLED),y)
-CFLAGS += -DCONFIG_PROC_CONF
 PROC_CONF_OBJECT = $(BUILD_DIR)/proc_config.o
 else
 PROC_CONF_OBJECT =
@@ -52,6 +51,9 @@ OCONF_BUILDER = $(OCONF_DIR)/config-build
 # Compiler flags.
 CFLAGS = -m32 -std=gnu99 -ffreestanding -O2 -Wall -Wextra \
 	-fno-pie -Iinclude -MMD -MP -DCONFIG_DRM_KERNELPANIC
+ifeq ($(PROC_CONF_ENABLED),y)
+CFLAGS += -DCONFIG_PROC_CONF
+endif
 
 LDFLAGS = -m32 -T linker.ld -ffreestanding -O2 \
 	-nostdlib -fno-pie -no-pie
