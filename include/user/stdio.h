@@ -120,4 +120,9 @@ static void pr_error(const char *format, ...)
     (void)ok_putchar('\n');
 }
 
+void printf(const char *str)
+{
+    ok_puts(str);
+}
+
 #endif
