@@ -51,6 +51,7 @@
 #define OK_SYS_GETTICKS 29u
 #define OK_SYS_MKDIR 30u
 #define OK_SYS_OPEN 31u
+#define OK_SYS_FILE_READ_AT 32u
 
 #define OK_O_RDONLY 0u
 #define OK_O_WRONLY 1u
